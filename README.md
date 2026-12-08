@@ -3,13 +3,13 @@
 **Developer:** 7byte.dev
 **Release:** 1.0.0
 **WHMCS module IDs:** `sevenbytepaytr` (gateway), `sevenbytepaytr_admin` (admin addon)
-**Supported invoice currencies:** TRY, USD, EUR, GBP (TRY maps to PayTR `TL`; no conversion â your PayTR account must be enabled for the currency; instalments are TRY-only)
+**Supported invoice currencies:** TRY, USD, EUR, GBP (TRY maps to PayTR `TL`; no conversion -- your PayTR account must be enabled for the currency; instalments are TRY-only)
 
 > Release candidate. Do not enable live charging until the sandbox checklist is complete. This workspace has no PayTR merchant credentials and ran no live transaction.
 
 ## Screenshots
 
-Admin addon (WHMCS → Addons → PayTR Payment Module). Sample data; test environment.
+Admin addon (WHMCS -> Addons -> PayTR Payment Module). Sample data; test environment.
 
 | Dashboard | Gateway Settings | Transaction detail |
 |---|---|---|
@@ -20,21 +20,21 @@ Admin addon (WHMCS → Addons → PayTR Payment Module). Sample data; test envir
 The gateway uses PayTR's **hosted iFrame** flow:
 
 1. `checkout.php` builds the `paytr_token` (HMAC-SHA256 over the documented field order + `merchant_salt`, keyed with `merchant_key`, base64), POSTs to `https://www.paytr.com/odeme/api/get-token`, and renders the returned token inside `https://www.paytr.com/odeme/guzel-iframe/<token>` (card data stays on PayTR).
-2. The customer pays on PayTR's page. The browser is only redirected back to the invoice â it does **not** settle the order.
-3. PayTR sends a **server-to-server notification** (POST) to the module's callback URL. The module verifies the notification hash `base64(HMAC-SHA256(merchant_oid + merchant_salt + status + total_amount, merchant_key))`, credits the invoice idempotently with the amount this module initiated (stored `expected_amount`), and returns the literal **`OK`**. `total_amount` (what PayTR actually collected, incl. any instalment surcharge) is stored separately for reconciliation.
+2. The customer pays on PayTR's page. The browser is only redirected back to the invoice; it does **not** settle the order.
+3. PayTR sends a **server-to-server notification** (POST) to the module's callback URL. The module verifies the notification hash `base64(HMAC-SHA256(merchant_oid + merchant_salt + status + total_amount, merchant_key))`, credits the invoice idempotently with the amount this module initiated (stored `expected_amount`), and returns the literal **`OK`**. `total_amount` (what PayTR actually collected, including any instalment surcharge) is stored separately for reconciliation.
 
-Amounts to PayTR are integer **kuruÅ** (minor units). `merchant_oid` is unique per attempt and is the settlement key (duplicate notifications are acknowledged once).
+Amounts to PayTR are integer **kurus** / minor units (x100). `merchant_oid` is unique per attempt and is the settlement key (duplicate notifications are acknowledged once).
 
 ## Credentials
 
-From your PayTR merchant panel (MaÄaza Paneli â Destek & Kurulum â Entegrasyon Bilgileri): **merchant_id**, **merchant_key**, **merchant_salt**. `merchant_id` is stored as-is; `merchant_key` and `merchant_salt` are stored AES-256-GCM encrypted with a key derived from WHMCS `$cc_encryption_hash`.
+From your PayTR merchant panel (Magaza Paneli -> Destek & Kurulum -> Entegrasyon Bilgileri): **merchant_id**, **merchant_key**, **merchant_salt**. `merchant_id` is stored as-is; `merchant_key` and `merchant_salt` are stored AES-256-GCM encrypted with a key derived from WHMCS `$cc_encryption_hash`.
 
 ## Install
 
 1. Back up the WHMCS database and files.
 2. Extract into the WHMCS root, preserving the `modules/` directories.
-3. **Configuration â System Settings â Payment Gateways** â activate **Pay with PayTR**.
-4. **Configuration â System Settings â Addon Modules** â activate **PayTR Payment Module v1.0**; restrict access to trusted admin roles.
+3. **Configuration -> System Settings -> Payment Gateways** -> activate **Pay with PayTR**.
+4. **Configuration -> System Settings -> Addon Modules** -> activate **PayTR Payment Module v1.0**; restrict access to trusted admin roles.
 5. In the addon, enter **merchant_id / merchant_key / merchant_salt**, choose instalment options, and save. Test mode is on by default.
 6. In your **PayTR merchant panel**, set the **Notification URL (Bildirim URL)** to the callback URL the addon shows:
    `https://<your-whmcs>/modules/gateways/sevenbytepaytr/callback.php`
