@@ -1,0 +1,30 @@
+{
+  "schema": "1.0",
+  "type": "whmcs-gateways",
+  "name": "sevenbytepaytr",
+  "license": "proprietary",
+  "category": "payments",
+  "description": {
+    "name": "PayTR Payment Module",
+    "tagline": "Accept card payments via PayTR's hosted iFrame checkout for TRY, USD, EUR and GBP.",
+    "long": "Self-hosted WHMCS payment gateway for PayTR using the hosted iFrame flow, so card data never touches your server. Payments settle on PayTR's server-to-server notification, with HMAC-SHA256 hash verification, idempotent accounting keyed on merchant_oid, native WHMCS refunds (PayTR iade API), and a branded admin dashboard with per-currency reporting. Test mode is enabled by default; live charging is an explicit opt-in.",
+    "features": [
+      "PayTR hosted iFrame checkout (3-D Secure handled by PayTR)",
+      "TRY, USD, EUR and GBP — with TRY instalments",
+      "HMAC-verified, idempotent server-to-server notifications",
+      "Native WHMCS refund support (PayTR iade)",
+      "AES-256-GCM encrypted credential storage",
+      "Branded admin dashboard with per-currency reporting"
+    ]
+  },
+  "support": {
+    "homepage": "https:\/\/7byte.dev\/",
+    "docs_url": "https:\/\/github.com\/7byteDev\/7byte-paytr-whmcs"
+  },
+  "authors": [
+    {
+      "name": "7byte.dev",
+      "homepage": "https:\/\/7byte.dev\/"
+    }
+  ]
+}
